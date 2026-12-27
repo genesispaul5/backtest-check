@@ -9,6 +9,23 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLE = ROOT / "sample"
+PARTLY = """bars = [{"date": "2024-01-02", "open": 100.0, "high": 101.0, "low": 99.0},
+        {"date": "2024-01-03", "open": 85.0, "high": 88.0, "low": 84.0},
+        {"date": "2024-01-04", "open": 97.0, "high": 99.0, "low": 90.0}]
+def fixed_stop(stop):
+    for bar in bars:
+        if bar["low"] <= stop:
+            exit_price = stop
+            return exit_price
+def trailing(bars, dist):
+    stop = 0
+    for bar in bars:
+        stop = max(stop, bar["high"] - dist)
+        if bar["low"] <= stop:
+            exit_price = stop
+            return exit_price
+print(fixed_stop(95.0), trailing(bars, 5), trailing(bars[2:], 5), trailing([], 5))
+"""
 
 
 def run(*args, cwd=ROOT):
@@ -49,6 +66,18 @@ class FreeTools(unittest.TestCase):
             seen = " ".join(" ".join(run(*html.unescape(c).split())[1].split()) for c in commands)
             for block in re.findall(r"data-out>(.*?)</pre>", text, re.S):
                 self.assertIn(" ".join(html.unescape(block).split()), seen)
+
+    def test_partly_fixable_script_lists_the_sales_left_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "bt.py"
+            script.write_text(PARTLY, encoding="utf-8")
+            _, checked = run("check_backtest.py", script)
+            code, out = run("prove_backtest.py", script)
+        self.assertIn("PARTLY. It can change 1 of the 2", checked)
+        self.assertIn("Test the stop as it stood before this bar first", checked)
+        self.assertEqual(code, 0, out)
+        self.assertIn("corrected  85.0 96.0 94.0 None", out)
+        self.assertIn("Sales made here: 2, not corrected.", out)
 
 
 if __name__ == "__main__":

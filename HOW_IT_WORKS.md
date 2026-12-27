@@ -12,6 +12,8 @@ It recognises common ways of writing these mistakes, so it can miss some and can
 
 **This step runs your script three times on your computer**: original, corrected, original again. Use it on backtests only. It stops if the script mentions placing orders, but it cannot see every way a script could do that. If your script gives random results, it says so. If nothing changes, it tells you not to buy.
 
+**If the corrector would leave some exits to you**, their sales are listed separately, uncorrected. Where it can tell the open, it shows the days the market opened past the price your script used. For a stop that moves with the same day's prices, that is a reason to look, not proof of a mistake.
+
 The checks below then use your trade list and prices to show how much it changed your result.
 
 Everything here is plain Python you can read in `check_trades.py`.

@@ -26,7 +26,7 @@ It points at the line and tells you how to fix it. It also says YES, PARTLY or N
 python3 prove_backtest.py my_backtest.py
 ```
 
-It lists every sale that changes, with the open, the price your script used and the corrected price. If nothing changes, it tells you not to buy.
+It lists every sale that changes, with the open, the price your script used and the corrected price. If the paid corrector would leave some lines to you, it lists the sales from those lines separately. If nothing changes, it tells you not to buy.
 
 Try it on the included example, which uses invented prices:
 

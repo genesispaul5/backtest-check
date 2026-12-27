@@ -149,6 +149,22 @@ def _stop_fills(body: list[ast.stmt]) -> list[ast.AST]:
     return found
 
 
+def _fill_values(node: ast.AST) -> list[ast.expr]:
+    """The price expressions inside one statement found by _stop_fills."""
+    if isinstance(node, (ast.Assign, ast.AnnAssign)):
+        v = node.value
+        parts = v.elts if isinstance(v, ast.Tuple) else [v]
+    elif isinstance(node, ast.Dict):
+        parts = [v for k, v in zip(node.keys, node.values) if k is not None and _is_exit_key(k)]
+    elif isinstance(node, ast.Call):
+        parts = node.args
+    elif isinstance(node, ast.Return):
+        parts = node.value.elts if isinstance(node.value, ast.Tuple) else [node.value]
+    else:
+        parts = []
+    return [p for p in parts if not isinstance(p, ast.Starred) and _uses_stop_price(p)][:1]
+
+
 def _is_exit_key(node: ast.AST) -> bool:
     words = _words(node.value) if isinstance(node, ast.Constant) and isinstance(node.value, str) else set()
     return bool(words & {"exit", "fill", "sell"}) and not words & NOT_A_PRICE
@@ -218,12 +234,19 @@ LOW, HIGH = {"low", "l"}, {"high", "h"}
 BEST_SO_FAR = {"highest", "lowest", "peak", "trough", "water", "watermark", "hwm", "extreme"}
 
 
+MOVING_FIX = ("This stop may move with the same bar's high or low, so do not compare the moved stop with the open. "
+              "Test the stop as it stood before this bar first. Long: min(open, old stop). Short: max(open, old stop). Then move it.")
+
+
 @dataclass
 class FixPlan:
     fixed: list[int] = field(default_factory=list)
     by_hand: list[tuple[int, str]] = field(default_factory=list)
     edits: dict[tuple[int, int, int, int], str] = field(default_factory=dict)
     needs: list[str] = field(default_factory=list)  # open prices the corrected copy reads but the script never mentions
+    moving: set[int] = field(default_factory=set)  # lines where the usual min/max advice would be wrong
+    # exits left to the owner: where the price used is written -> (line, that price, the open if known, long if known)
+    left: dict[tuple[int, int, int, int], tuple[int, str, str, bool | None]] = field(default_factory=dict)
 
 
 def _same(a: ast.AST, b: ast.AST) -> bool:
@@ -542,8 +565,17 @@ def plan_fixes(source: str) -> FixPlan:
             defs = {k: [here[k]] if here[k] is not None else flags[k] for k in touched}
             pair = _two_sided(n.test, defs)
             found = list(pair[1:]) if pair else _triggers(n.test, defs)
+            if any(_moves_with_bar(scope, n, x) for x in found):
+                result.moving.add(line)
+
+            def leave(why: str, open_: ast.AST | None = None) -> None:
+                result.by_hand.append((line, why))
+                for v in _fill_values(fills[0]):
+                    result.left[(v.lineno, v.col_offset, v.end_lineno, v.end_col_offset)] = (
+                        line, ast.unparse(v), ast.unparse(open_) if open_ is not None else "", found[0].long if len(found) == 1 else None)
+
             if len(found) != (2 if pair else 1):
-                result.by_hand.append((line, "one test covers several stops or both long and short"))
+                leave("one test covers several stops or both long and short")
                 continue
             t, opens, why = found[0], [], ""
             for x in found:
@@ -557,14 +589,14 @@ def plan_fixes(source: str) -> FixPlan:
                     why = why or "this stop may already have moved with the same bar; test the old stop first, then move it"
                 opens.append(loud)
             if why:
-                result.by_hand.append((line, why))
+                leave(why, opens[0] if len(found) == 1 else None)
                 continue
             uses = _uses(n.body, t.stop)
             if not uses or not any(any(u is x for x in ast.walk(f)) for f in fills for u in uses):
-                result.by_hand.append((line, "the exit price is worked out separately from the stop that was tested"))
+                leave("the exit price is worked out separately from the stop that was tested", opens[0] if len(found) == 1 else None)
                 continue
             if _changes_stop(n.body, t.stop):
-                result.by_hand.append((line, "the stop itself is changed inside the exit code"))
+                leave("the stop itself is changed inside the exit code", opens[0] if len(found) == 1 else None)
                 continue
             for u in uses:
                 fills_at = [f"{'min' if x.long else 'max'}({ast.unparse(o)}, {ast.unparse(u)})" for x, o in zip(found, opens)]
@@ -576,6 +608,9 @@ def plan_fixes(source: str) -> FixPlan:
                 if need and need not in result.needs:
                     result.needs.append(need)
     result.by_hand += [(x, "this form is not supported") for x in sorted(wanted - seen)]
+    result.moving &= {x for x, _ in result.by_hand}
+    taken = [((a, b), (c, d)) for a, b, c, d in result.edits]
+    result.left = {k: v for k, v in result.left.items() if not any(k[:2] < end and start < k[2:] for start, end in taken)}
     result.fixed.sort()
     result.by_hand.sort()
     return result
@@ -693,7 +728,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         by_hand = dict(plan.by_hand)
         for f in findings:
-            print(f"Line {f.line}: {f.code[:110]}\n    {f.text}\n    Try: {f.fix}")
+            print(f"Line {f.line}: {f.code[:110]}\n    {f.text}\n    Try: {MOVING_FIX if f.kind == 'stop' and f.line in plan.moving else f.fix}")
             if f.kind == "stop":
                 print(f"    Corrector: leaves this one to you ({by_hand[f.line]})." if f.line in by_hand else "    Corrector: can change this one for you.")
             print()

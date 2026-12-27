@@ -7,7 +7,7 @@
 This RUNS your script three times on this computer: as it is, with the corrections, then as it is again. So use it
 on a backtest, never on a script that can place real orders. The last run is the original, so files your script
 writes should end up as your own version leaves them. It lists every sale that changed, with the open and the stop,
-so you can look up those days in your own price data. Your script file is not changed and this tool sends nothing.
+so you can look up those days in your own price data. It also lists sales from exits the corrector leaves to you. Your script file is not changed and this tool sends nothing.
 Needs check_backtest.py next to it. Copyright (c) 2026 Apsis Quant. Not financial advice.
 """
 
@@ -62,7 +62,21 @@ def _checked_fill(line, long, open_, stop):
     with open(log_file, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row) + "\n")
     return fill
+def _checked_left(line, price, open_, long):
+    # an exit the corrector leaves alone: note the price it used and hand it back unchanged
+    try:
+        o = float(open_()) if open_ else None
+    except Exception:
+        o = None
+    try:
+        row = ["left", line, _when(sys._getframe(1)), o, float(price), long]
+    except Exception:
+        row = ["left", line, "", None, None, long]
+    with open(log_file, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
+    return price
 builtins._checked_fill = _checked_fill
+builtins._checked_left = _checked_left
 with open(code_file, encoding="utf-8") as fh:
     code = compile(fh.read(), script, "exec")
 main = sys.modules["__main__"]
@@ -98,6 +112,35 @@ def _sales(rows: list[list]) -> list[list]:
     return out
 
 
+def _show_left(plan: check.FixPlan, rows: list[list]) -> None:
+    """Sales made at exits the corrector does not change, so the owner can look at them."""
+    rows = [r[1:] for r in _sales(rows)]
+    print(f"\n{len(plan.by_hand)} more stop exit(s) in this script were left alone, so the corrected result is still incomplete:")
+    unlisted = {line for line, _ in plan.by_hand} - {v[0] for v in plan.left.values()} | {r[0] for r in rows if r[3] is None}
+    for line, why in plan.by_hand:
+        mine = [r for r in rows if r[0] == line]
+        print(f"\nLine {line}: {why}.")
+        if line in unlisted:
+            print("  Its sales could not be listed. The check shows the line to look at.")
+            continue
+        if not mine:
+            print("  No sale was made here on this data.")
+            continue
+        known = [r for r in mine if r[2] is not None and r[4] is not None]
+        look = [r for r in mine if r not in known or (r[2] < r[3] if r[4] else r[2] > r[3])]
+        print(f"  Sales made here: {len(mine)}, not corrected. " + (
+            f"The market opened past the price your script used on {len(look)} of them." if len(known) == len(mine)
+            else "Compare your price with that day's open."))
+        if look:
+            print(f"  {'date':<19}  {'open':>12}  {'your price':>12}")
+            for _, when, o, price, _ in look[:10]:
+                print(f"  {when or '-':<19}  {'unknown' if o is None else format(o, '.4f'):>12}  {price:>12.4f}")
+            if len(look) > 10:
+                print(f"  ... and {len(look) - 10} more")
+        if line in plan.moving:
+            print("  This stop may move with the same day's prices, so these are sales to look at, not proven mistakes.")
+
+
 def main(argv: list[str] | None = None) -> int:
     check.safe_output()
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -120,7 +163,10 @@ def main(argv: list[str] | None = None) -> int:
         print("This script mentions placing orders, so it was NOT run. If it is only a backtest and cannot reach a real account:\n"
               f"    python3 prove_backtest.py --really-run {path.name}")
         return 2
-    changed = check.apply_edits(source, {k: _logged(k[0], v) for k, v in plan.edits.items()})
+    edits = {k: _logged(k[0], v) for k, v in plan.edits.items()}
+    for k, (line, price, open_, long) in plan.left.items():
+        edits[k] = f"_checked_left({line}, {price}, {f'lambda: {open_}' if open_ else None}, {long})"
+    changed = check.apply_edits(source, edits)
     print(f"\nBacktest Check proof run: {path.name}\n" + "-" * 60)
     print("Running your script three times on this computer: as it is, corrected, as it is again...", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -138,7 +184,8 @@ def main(argv: list[str] | None = None) -> int:
                     print("Use the same Python and the same arguments you normally run it with.")
                 return 2
     (_, before, _, _), (_, after, _, rows), (_, again, _, _) = runs
-    sales = _sales(rows)
+    left = [r for r in rows if r[0] == "left"]
+    sales = _sales([r for r in rows if r[0] != "left"])
     moved = [r for r in sales if r[3] != r[4]]
     print(f"\nStop exits reached in the corrected run: {len(sales)}. Sold at a different price than your script used: {len(moved)}.\n")
     if moved:
@@ -164,11 +211,11 @@ def main(argv: list[str] | None = None) -> int:
         for label, lines in (("before", a), ("corrected", b)):
             for x in lines[-6:]:
                 print(f"  {label:<9}  {x.strip()[:150]}")
+    if plan.by_hand:
+        _show_left(plan, left)
     if not moved:
         print("\nThe correction changes no sale on this data, so do not buy it for this script.")
         return 1
-    if plan.by_hand:
-        print(f"\n{len(plan.by_hand)} more stop exit(s) in this script were left alone, so the corrected result is still incomplete.")
     print("\nThis run saved no corrected file. The paid step writes it, with these same changes. You can also make them by hand:\n"
           "long: min(open, stop), short: max(open, stop).")
     return 0
