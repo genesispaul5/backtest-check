@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Apsis Quant Code Check: does your backtest script fill trades at prices nobody could get?
+"""Backtest Check: does your backtest script fill trades at prices nobody could get?
 
 Point it at your script. It reads the code, never runs it, and shows the line to look at.
 Python 3.11 or newer, nothing to install, nothing is uploaded, and every line is here to read.
 
-    python3 apsis_code_check.py my_backtest.py
-    python3 apsis_code_check.py my_notebook.ipynb my_strategy.pine
+    python3 check_backtest.py my_backtest.py
+    python3 check_backtest.py my_notebook.ipynb my_strategy.pine
 
 Python scripts and notebooks:
   1. stops filled at the stop price even when the market opened past it
@@ -649,7 +649,7 @@ def _verdict_text(plan: FixPlan) -> str:
         text += ("\nCHECK FIRST: this script never mentions the open price the corrected copy needs. Make sure your data has it: "
                  + ", ".join(plan.needs[:3]) + ". If it does not, do not buy yet.")
     if plan.fixed:
-        text += "\nSee what it does to your own result before you pay: python3 apsis_prove.py your_script.py (it runs your script)."
+        text += "\nSee what it does to your own result before you pay: python3 prove_backtest.py your_script.py (it runs your script)."
     return ("Can the paid corrector fix this script?\n" + text +
             "\nThe corrector uses this same test. It covers stop exits listed here, not mistakes this check missed.\n")
 
@@ -684,7 +684,7 @@ def main(argv: list[str] | None = None) -> int:
     found = failed = 0
     for name in ap.parse_args(argv).files:
         path = Path(name)
-        print(f"\nApsis Quant Code Check: {path.name}\n" + "-" * 60)
+        print(f"\nBacktest Check: {path.name}\n" + "-" * 60)
         try:
             findings, plan = check_file(path), plan_file(path)
         except (OSError, SyntaxError, ValueError, RecursionError) as exc:
@@ -700,7 +700,7 @@ def main(argv: list[str] | None = None) -> int:
         found += len(findings)
         if any(f.kind == "stop" for f in findings):
             print("How much it matters: most with daily bars on stocks and tight stops. Usually little with wide stops,\n"
-                  "short intraday bars, or markets that trade around the clock. Run apsis_free_check.py on your trade list to see the amount.\n")
+                  "short intraday bars, or markets that trade around the clock. Run check_trades.py on your trade list to see the amount.\n")
         if verdict(plan):
             print(_verdict_text(plan))
         if not findings:

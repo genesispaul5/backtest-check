@@ -16,16 +16,16 @@ def run(*args, cwd=ROOT):
 
 class FreeTools(unittest.TestCase):
     def test_check_finds_the_line(self):
-        _, out = run("apsis_code_check.py", "sample/example_backtest.py")
+        _, out = run("check_backtest.py", "sample/example_backtest.py")
         self.assertIn('Line 20: exit_price = position["stop"]', out)
         self.assertIn("YES. It can change all 1", out)
 
     def test_check_accepts_the_corrected_copy(self):
-        _, out = run("apsis_code_check.py", "sample/example_backtest_fixed.py")
+        _, out = run("check_backtest.py", "sample/example_backtest_fixed.py")
         self.assertNotIn("This exits at the stop price whenever", out)
 
     def test_proof_run_matches_the_published_output(self):
-        code, out = run("apsis_prove.py", "sample/example_backtest.py", "sample/made_up_prices.csv", "2")
+        code, out = run("prove_backtest.py", "sample/example_backtest.py", "sample/made_up_prices.csv", "2")
         self.assertEqual(code, 0, out)
         self.assertEqual(out.split(), (SAMPLE / "proof_run_output.txt").read_text(encoding="utf-8").split())
 
@@ -35,7 +35,7 @@ class FreeTools(unittest.TestCase):
             folder.mkdir()
             text = "# caf\u00e9\n" + (SAMPLE / "example_backtest.py").read_text(encoding="utf-8")
             (folder / "bt.py").write_bytes(b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8"))
-            code, out = run(ROOT / "apsis_prove.py", "bt.py", SAMPLE / "made_up_prices.csv", "2", cwd=folder)
+            code, out = run(ROOT / "prove_backtest.py", "bt.py", SAMPLE / "made_up_prices.csv", "2", cwd=folder)
         self.assertEqual(code, 0, out)
         self.assertIn("Sold at a different price than your script used: 3.", out)
 

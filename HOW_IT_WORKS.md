@@ -1,20 +1,20 @@
 # How each check works
 
 ## Start here: check your script (free)
-`python3 apsis_code_check.py my_backtest.py` reads your code without running it. No trade list or price file needed. It points at the line that exits at the stop price without looking at the open, and at common ways of using future rows. It also reads notebooks and Pine scripts.
+`python3 check_backtest.py my_backtest.py` reads your code without running it. No trade list or price file needed. It points at the line that exits at the stop price without looking at the open, and at common ways of using future rows. It also reads notebooks and Pine scripts.
 
 **It tells you whether the paid corrector can fix your script, before you pay:** YES, PARTLY or NO, with a reason for every line it would leave to you. The corrector uses the same code to decide, so the answers match. If your script never mentions the open price the corrected copy needs, it tells you to check your data first.
 
 It recognises common ways of writing these mistakes, so it can miss some and can be wrong. In a sample of public scripts it had not seen at the time, we read every stop it flagged, 45 of them, and all 45 did fill at the stop.
 
 ## Then see it on your own result (free)
-`python3 apsis_prove.py my_backtest.py` runs your script with and without the corrections and lists every sale that changes: the date when it can find one, the open, the price your script used and the corrected price. Put your script's own arguments after its name. `sample/proof_run_output.txt` shows one, made with `sample/made_up_prices.csv`, which is invented data.
+`python3 prove_backtest.py my_backtest.py` runs your script with and without the corrections and lists every sale that changes: the date when it can find one, the open, the price your script used and the corrected price. Put your script's own arguments after its name. `sample/proof_run_output.txt` shows one, made with `sample/made_up_prices.csv`, which is invented data.
 
 **This step runs your script three times on your computer**: original, corrected, original again. Use it on backtests only. It stops if the script mentions placing orders, but it cannot see every way a script could do that. If your script gives random results, it says so. If nothing changes, it tells you not to buy.
 
 The checks below then use your trade list and prices to show how much it changed your result.
 
-Everything here is plain Python you can read in `apsis_free_check.py`.
+Everything here is plain Python you can read in `check_trades.py`.
 
 ## 1. Fills outside the day's price range (free)
 A trade is flagged when its entry or exit price is below that day's low or above that day's high, with 0.05% leeway for rounding. Common causes: split-adjusted prices mixed with unadjusted ones, or a wrong date.

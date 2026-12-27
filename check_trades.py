@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Apsis Quant Free Check: does your backtest contain trades that could not have happened?
+"""Backtest Check, trade list: does your backtest contain trades that could not have happened?
 
 Runs on your own computer with Python 3.11 or newer. Nothing to install, nothing is uploaded, and
 every line is here to read.
 
-    python3 apsis_free_check.py trades.csv bars.csv
-    python3 apsis_free_check.py trades.csv bars.csv --symbol SPY --stop-pct 5
+    python3 check_trades.py trades.csv bars.csv
+    python3 check_trades.py trades.csv bars.csv --symbol SPY --stop-pct 5
 
 trades.csv  your trade list from TradingView, Backtesting.py, Backtrader, QuantConnect or pandas
 bars.csv    daily prices: date,open,high,low,close (add a symbol column if you trade several)
@@ -891,7 +891,7 @@ def free_check(
 
 def _print_result(r: dict[str, Any]) -> None:
     total = r["trades"]
-    print(f"\nApsis Quant Free Check: {total} trades read")
+    print(f"\nBacktest Check, trade list: {total} trades read")
     print("-" * 60)
     rule = r["rule"]
     rule_open = rule is not None and rule["status"] not in ("CONSISTENT", "NOT_NEEDED")

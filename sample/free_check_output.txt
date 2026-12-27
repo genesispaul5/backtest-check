@@ -1,6 +1,6 @@
-$ python3 apsis_free_check.py trades_with_mistake.csv bars.csv
+$ python3 check_trades.py trades_with_mistake.csv bars.csv
 
-Apsis Quant Free Check: 38 trades read
+Backtest Check, trade list: 38 trades read
 ------------------------------------------------------------
 Fills outside the day's price range: 0  (checked 38 of 38 trades)
 Stops that ignored a gap or an earlier hit: 2  (checked 32 of 38 trades; 6 opened and closed the same day, which daily prices cannot check)
@@ -13,9 +13,9 @@ With honest stop exits, your profit goes from 4,362.90 to 4,252.40.
 The full report lists every affected trade with its corrected result, tests your profit against higher fees
 and slippage, and checks whether you have enough trades to trust the win rate.
 
-$ python3 apsis_free_check.py trades_correct.csv bars.csv
+$ python3 check_trades.py trades_correct.csv bars.csv
 
-Apsis Quant Free Check: 38 trades read
+Backtest Check, trade list: 38 trades read
 ------------------------------------------------------------
 Fills outside the day's price range: 0  (checked 38 of 38 trades)
 Stops that ignored a gap or an earlier hit: 0  (checked 32 of 38 trades; 6 opened and closed the same day, which daily prices cannot check)

@@ -1,5 +1,5 @@
 
-Apsis Quant Proof Run: example_backtest.py
+Backtest Check proof run: example_backtest.py
 ------------------------------------------------------------
 Running your script three times on this computer: as it is, corrected, as it is again...
 

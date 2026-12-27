@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Apsis Quant Proof Run: shows what the corrections do to YOUR result, on YOUR prices, before you pay.
+"""Backtest Check proof run: shows what the corrections do to YOUR result, on YOUR prices, before you pay.
 
-    python3 apsis_prove.py my_backtest.py                     (or .ipynb)
-    python3 apsis_prove.py my_backtest.py prices.csv 2        anything after the name is passed to your script
+    python3 prove_backtest.py my_backtest.py                     (or .ipynb)
+    python3 prove_backtest.py my_backtest.py prices.csv 2        anything after the name is passed to your script
 
 This RUNS your script three times on this computer: as it is, with the corrections, then as it is again. So use it
 on a backtest, never on a script that can place real orders. The last run is the original, so files your script
 writes should end up as your own version leaves them. It lists every sale that changed, with the open and the stop,
 so you can look up those days in your own price data. Your script file is not changed and this tool sends nothing.
-Needs apsis_code_check.py next to it. Copyright (c) 2026 Apsis Quant. Not financial advice.
+Needs check_backtest.py next to it. Copyright (c) 2026 Apsis Quant. Not financial advice.
 """
 
 from __future__ import annotations
@@ -23,9 +23,9 @@ import sys
 import tempfile
 
 try:
-    from . import apsis_code_check as check
+    from . import check_backtest as check
 except ImportError:
-    import apsis_code_check as check
+    import check_backtest as check
 
 LIVE_ORDERS = re.compile(r"\b(submit_order|create_order|create_market_\w*order|placeOrder|place_order|order_send|futures_create_order)\s*\(")
 
@@ -53,7 +53,7 @@ def _when(frame):
         if hasattr(getattr(s, "name", None), "year"):
             return str(s.name)[:19]
     return ""
-def _apsis_fill(line, long, open_, stop):
+def _checked_fill(line, long, open_, stop):
     fill = min(open_, stop) if long else max(open_, stop)
     try:
         row = [line, _when(sys._getframe(1)), float(open_), float(stop), float(fill)]
@@ -62,7 +62,7 @@ def _apsis_fill(line, long, open_, stop):
     with open(log_file, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(row) + "\n")
     return fill
-builtins._apsis_fill = _apsis_fill
+builtins._checked_fill = _checked_fill
 with open(code_file, encoding="utf-8") as fh:
     code = compile(fh.read(), script, "exec")
 main = sys.modules["__main__"]
@@ -74,7 +74,7 @@ exec(code, main.__dict__)
 def _logged(line: int, text: str) -> str:
     """The planned change, written so that it also records the open, the stop and the price used."""
     def one(call: ast.expr) -> str:
-        return f"_apsis_fill({line}, {call.func.id == 'min'}, {ast.unparse(call.args[0])}, {ast.unparse(call.args[1])})"
+        return f"_checked_fill({line}, {call.func.id == 'min'}, {ast.unparse(call.args[0])}, {ast.unparse(call.args[1])})"
     e = ast.parse(text, mode="eval").body
     return f"({one(e.body)} if {ast.unparse(e.test)} else {one(e.orelse)})" if isinstance(e, ast.IfExp) else one(e)
 
@@ -114,14 +114,14 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Could not read this file: {exc}")
         return 2
     if not plan.edits:
-        print("There is nothing here the corrector can change, so do not buy it for this script. Run apsis_code_check.py for the details.")
+        print("There is nothing here the corrector can change, so do not buy it for this script. Run check_backtest.py for the details.")
         return 1
     if LIVE_ORDERS.search(source) and not sure:
         print("This script mentions placing orders, so it was NOT run. If it is only a backtest and cannot reach a real account:\n"
-              f"    python3 apsis_prove.py --really-run {path.name}")
+              f"    python3 prove_backtest.py --really-run {path.name}")
         return 2
     changed = check.apply_edits(source, {k: _logged(k[0], v) for k, v in plan.edits.items()})
-    print(f"\nApsis Quant Proof Run: {path.name}\n" + "-" * 60)
+    print(f"\nBacktest Check proof run: {path.name}\n" + "-" * 60)
     print("Running your script three times on this computer: as it is, corrected, as it is again...", flush=True)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
