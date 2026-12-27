@@ -1,5 +1,7 @@
 """Runs the free tools the way a user does. python3 -m unittest discover tests"""
+import html
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,6 +40,15 @@ class FreeTools(unittest.TestCase):
             code, out = run(ROOT / "prove_backtest.py", "bt.py", SAMPLE / "made_up_prices.csv", "2", cwd=folder)
         self.assertEqual(code, 0, out)
         self.assertIn("Sold at a different price than your script used: 3.", out)
+
+    def test_every_command_and_output_in_the_guides_is_real(self):
+        for guide in ("HOW_TO.html", "docs/how-to.html"):
+            text = (ROOT / guide).read_text(encoding="utf-8")
+            commands = re.findall(r'data-cmd="([^"]*)"', text)
+            self.assertEqual(len(commands), 3)
+            seen = " ".join(" ".join(run(*html.unescape(c).split())[1].split()) for c in commands)
+            for block in re.findall(r"data-out>(.*?)</pre>", text, re.S):
+                self.assertIn(" ".join(html.unescape(block).split()), seen)
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ The mistake: a stock closes at 100 and opens the next day at 85. Your stop was 9
 
 You need Python 3.11 or newer. There is nothing to install. **[Download the zip](https://github.com/genesispaul5/backtest-check/releases/latest/download/backtest-check-free.zip)**, unzip it and open a terminal in that folder. On Windows, type `py` instead of `python3`.
 
+**New to the terminal?** Follow the [step-by-step guide](https://genesispaul5.github.io/backtest-check/how-to.html) for Windows and Mac. It's also in the zip as `HOW_TO.html`.
+
 **1. Check your script.** This reads the code without running it.
 
 ```bash
