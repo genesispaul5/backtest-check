@@ -1,0 +1,28 @@
+$ python3 apsis_free_check.py trades_with_mistake.csv bars.csv
+
+Apsis Quant Free Check: 38 trades read
+------------------------------------------------------------
+Fills outside the day's price range: 0  (checked 38 of 38 trades)
+Stops that ignored a gap or an earlier hit: 2  (checked 32 of 38 trades; 6 opened and closed the same day, which daily prices cannot check)
+    Example: Trade 32 (GOOG): stop 533.9, but 2011-09-22 opened at 526.25, already past it. Your log says it exited at 533.9.
+Exits dated before the entry: 0  (checked 38 of 38 trades)
+------------------------------------------------------------
+2 of 38 trades could not have happened as recorded.
+With honest stop exits, your profit goes from 4,362.90 to 4,252.40.
+
+The full report lists every affected trade with its corrected result, tests your profit against higher fees
+and slippage, and checks whether you have enough trades to trust the win rate.
+
+$ python3 apsis_free_check.py trades_correct.csv bars.csv
+
+Apsis Quant Free Check: 38 trades read
+------------------------------------------------------------
+Fills outside the day's price range: 0  (checked 38 of 38 trades)
+Stops that ignored a gap or an earlier hit: 0  (checked 32 of 38 trades; 6 opened and closed the same day, which daily prices cannot check)
+Exits dated before the entry: 0  (checked 38 of 38 trades)
+------------------------------------------------------------
+INCOMPLETE: nothing found in what could be checked, but some of it could not be checked.
+
+The full report lists every affected trade with its corrected result, tests your profit against higher fees
+and slippage, and checks whether you have enough trades to trust the win rate.
+

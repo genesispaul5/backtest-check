@@ -1,0 +1,20 @@
+
+Apsis Quant Proof Run: example_backtest.py
+------------------------------------------------------------
+Running your script three times on this computer: as it is, corrected, as it is again...
+
+Stop exits reached in the corrected run: 20. Sold at a different price than your script used: 3.
+
+ line  date                         open    your price     corrected
+   20  2019-02-15               211.2900      212.1504      211.2900
+   20  2021-03-08               292.6900      294.4410      292.6900
+   20  2022-09-12               313.7800      314.9328      313.7800
+
+Check a few: on each date the market opened past your stop, so the open was the first price you could get.
+
+What your script printed:
+  before     24 trades, returns added up: 11.9%
+  corrected  24 trades, returns added up: 10.6%
+
+This run saved no corrected file. The paid step writes it, with these same changes. You can also make them by hand:
+long: min(open, stop), short: max(open, stop).

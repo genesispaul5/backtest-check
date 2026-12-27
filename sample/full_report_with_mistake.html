@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/>
+<title>Apsis Quant Forensic Audit Report</title>
+<style>
+body{margin:0;background:#07080b;color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:28px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto}
+.card{background:#0e1016;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:20px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:#141720;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px}
+.kpi small{color:#9ca3af;display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.kpi strong{font-family:monospace;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left}
+th{color:#9ca3af;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-family:monospace;background:#ef444422;color:#ef4444;border:1px solid #ef444466}
+</style></head><body><div class="wrap">
+<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
+<div><small style="color:#d4af37;font-family:monospace;letter-spacing:.12em">APSIS QUANT FORENSIC AUDITOR</small>
+<h1 style="margin:4px 0 0;font-size:24px">Trade-Log Forensic Audit Report</h1>
+<p style="margin:4px 0 0;color:#9ca3af;font-size:13px">Trades: trades_with_mistake.csv · Generated 2026-12-27T03:34:52.304007+00:00</p></div>
+<span class="pill">FAIL · 5 pass · 1 fail · 0 inc · 0 not run</span></div>
+<div class="kpis">
+<div class="kpi"><small>Phantom PnL Removed</small><strong style="color:#ef4444">$110.50</strong></div>
+<div class="kpi"><small>Adjusted Net PnL</small><strong>$4,252.40</strong></div>
+<div class="kpi"><small>Wilson 95% LB / BE</small><strong>21.2% / 14.6%</strong></div>
+<div class="kpi"><small>MC P95 Max DD</small><strong style="color:#d4af37">16.05%</strong></div>
+</div>
+<div class="card"><h3 style="margin:0 0 10px">Reported (Gold Dashed) vs. Gap-Adjusted (Emerald) Equity</h3><svg viewBox="0 0 860 220" role="img" style="width:100%;height:auto;background:#090b10;border-radius:10px;border:1px solid #222633"><line x1="58" y1="18.0" x2="840" y2="18.0" stroke="#1f2430" stroke-dasharray="3 4"/><line x1="58" y1="192.0" x2="840" y2="192.0" stroke="#1f2430" stroke-dasharray="3 4"/><text x="50" y="22.0" fill="#6e7687" font-size="11" text-anchor="end" font-family="monospace">$15,709</text><text x="50" y="196.0" fill="#6e7687" font-size="11" text-anchor="end" font-family="monospace">$9,752</text><polyline fill="none" stroke="#d4af37" stroke-width="2" stroke-dasharray="5 4" points="58.0,184.8 78.6,182.8 99.2,183.9 119.7,185.1 140.3,186.2 160.9,185.4 181.5,161.2 202.1,163.2 222.6,161.2 243.2,157.7 263.8,157.7 284.4,127.6 304.9,130.6 325.5,133.3 346.1,126.3 366.7,90.8 387.3,94.9 407.8,97.6 428.4,100.6 449.0,102.4 469.6,104.4 490.2,106.5 510.7,62.3 531.3,64.2 551.9,64.5 572.5,67.4 593.1,70.2 613.6,36.0 634.2,30.6 654.8,34.3 675.4,37.7 695.9,27.0 716.5,30.2 737.1,33.6 757.7,42.5 778.3,46.1 798.8,49.8 819.4,53.2 840.0,57.3"/><polyline fill="none" stroke="#10b981" stroke-width="2.4" points="58.0,184.8 78.6,182.8 99.2,183.9 119.7,185.1 140.3,186.2 160.9,185.4 181.5,161.2 202.1,163.2 222.6,161.2 243.2,157.7 263.8,157.7 284.4,127.6 304.9,130.6 325.5,133.3 346.1,126.3 366.7,90.8 387.3,94.9 407.8,97.6 428.4,100.6 449.0,102.4 469.6,104.4 490.2,106.5 510.7,62.3 531.3,64.2 551.9,64.5 572.5,67.4 593.1,70.2 613.6,36.0 634.2,30.6 654.8,34.3 675.4,37.7 695.9,27.0 716.5,32.4 737.1,36.8 757.7,45.7 778.3,49.3 798.8,53.0 819.4,56.5 840.0,60.6"/></svg></div>
+<div class="card"><h3 style="margin:0 0 10px">Plain-English Fix Hints</h3><div style='border-left:3px solid #ef4444;padding:8px 12px;margin:8px 0;background:#141720;border-radius:6px'><strong style='display:block;margin-bottom:2px'>Overnight Gap-Through-Stop Fills</strong><span style='color:#cbd5e1;font-size:13px'>2 stop(s) filled at the optimistic stop price instead of the gap open. Update your backtest exit rule to fill at min(bar.open, stop_price) for longs (max(bar.open, stop_price) for shorts) and re-check max drawdown.</span></div></div>
+<div class="card"><h3 style="margin:0 0 10px">Audit Checks</h3><table><thead><tr><th>Check</th><th>Status</th></tr></thead><tbody><tr><td>Zero Date Inversions</td><td style='color:#10b981;font-weight:700'>PASS</td></tr><tr><td>Zero Impossible Fills</td><td style='color:#10b981;font-weight:700'>PASS</td></tr><tr><td>Zero Gap Stop Violations</td><td style='color:#ef4444;font-weight:700'>FAIL</td></tr><tr><td>Wilson Ci Clears Breakeven</td><td style='color:#10b981;font-weight:700'>PASS</td></tr><tr><td>Survives 3X Friction</td><td style='color:#10b981;font-weight:700'>PASS</td></tr><tr><td>Deflated Sharpe 95</td><td style='color:#10b981;font-weight:700'>PASS</td></tr></tbody></table>
+<p style="margin:12px 0 0;font-size:13px;color:#cbd5e1"><strong>Deflated Sharpe Ratio:</strong> 99.2% probability Sharpe beats noise after 1 trial(s) (per-trade Sharpe 0.283, noise benchmark 0.000) — PASS at 95%</p></div>
+
+<div class="card"><h3 style="margin:0 0 10px">1x / 2x / 3x Extra Friction Stress</h3><table><thead><tr><th>Tier</th><th>Extra Cost</th><th>Net PnL</th><th>Return</th></tr></thead><tbody><tr><td>1X FRICTION</td><td>$141.54</td><td style='color:#10b981'>$4,110.86</td><td>+41.11%</td></tr><tr><td>2X FRICTION</td><td>$283.07</td><td style='color:#10b981'>$3,969.33</td><td>+39.69%</td></tr><tr><td>3X FRICTION</td><td>$424.61</td><td style='color:#10b981'>$3,827.79</td><td>+38.28%</td></tr></tbody></table></div>
+<div class="card"><h3 style="margin:0 0 10px">Detected Anomalies (2)</h3><table><thead><tr><th>#</th><th>Symbol</th><th>Type</th><th>Detail</th></tr></thead><tbody><tr><td>#32</td><td>GOOG</td><td style='color:#ef4444;font-weight:600'>GAP_THROUGH_STOP</td><td>LONG stop 533.9000 gapped open at 526.2500 on 2011-09-22; reported exit 533.9000 on 2011-09-22 adjusted to 526.2500</td></tr><tr><td>#33</td><td>GOOG</td><td style='color:#ef4444;font-weight:600'>GAP_THROUGH_STOP</td><td>LONG stop 568.5900 gapped open at 565.1900 on 2011-11-25; reported exit 568.5900 on 2011-11-25 adjusted to 565.1900</td></tr></tbody></table></div>
+<p style="color:#6e7687;font-size:12px">Research &amp; simulation audit only (LIVE_EXECUTION_ENABLED=false). Not financial advice.</p>
+</div></body></html>

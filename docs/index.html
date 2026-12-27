@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backtest Check: is your Python backtest selling at prices nobody could get?</title><meta name="description" content="A free offline check for Python backtests that sell at the stop price after the market opened past it. See what it does to your own result."><meta property="og:title" content="Backtest Check: is your Python backtest selling at prices nobody could get?"><meta property="og:description" content="A free offline check for Python backtests that sell at the stop price after the market opened past it. See what it does to your own result."><meta property="og:image" content="https://genesispaul5.github.io/backtest-check/cover.png"><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}:root{color-scheme:dark;--bg:#0E1116;--panel:#161B23;--line:#2B3340;--ink:#ECEEF1;--soft:#AEB7C4;--gold:#D4AF37;--sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}svg{display:block;width:100%;height:auto}svg text{font:600 14px var(--mono)}.g{fill:#D4AF37}.m{fill:#AEB7C4;font-weight:400}.r{fill:#FF8A80}.n{fill:#6EE7A8}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}h1{font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.025em}
+.w{max-width:1080px;margin:auto;padding:0 24px}a{color:var(--gold);text-underline-offset:3px}a:focus-visible,pre:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:68px}header b{font:600 1rem var(--mono)}header a,footer a{display:inline-flex;align-items:center;min-height:44px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:56px;padding-bottom:80px}.hero>*{min-width:0}
+.lead{font-size:1.2rem;color:var(--soft);margin:22px 0 28px}.act{display:flex;flex-wrap:wrap;gap:12px}
+.b{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:6px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);transition:background .2s,border-color .2s}.b:hover{border-color:var(--soft)}.b.p{background:var(--gold);border-color:var(--gold);color:#14110A}.b.p:hover{background:#E6C75B}
+.small{font-size:.94rem;color:var(--soft)}figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}figcaption{color:var(--soft);font-size:.94rem;margin-top:12px}
+section{border-top:1px solid var(--line);padding:72px 0}h2{font-size:clamp(1.6rem,3.2vw,2.2rem);letter-spacing:-.015em;margin-bottom:16px}h3{font-size:1.2rem}p{max-width:68ch}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;margin-top:44px;align-items:start}pre{margin:0;overflow-x:auto;background:#090B0F;border:1px solid var(--line);border-radius:8px;padding:18px;font:13px/1.65 var(--mono);color:#D5DAE1}code{font-family:var(--mono);font-size:.92em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;max-width:680px;margin:20px 0}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.buy{display:grid;grid-template-columns:1fr 1fr;gap:48px}.price{font:600 3rem/1 var(--mono);margin:0 0 12px}li{margin:8px 0;max-width:66ch}ul{padding-left:20px}footer{border-top:1px solid var(--line);padding:32px 0}footer .w{display:flex;flex-wrap:wrap;gap:4px 24px}footer p{flex-basis:100%;margin:8px 0 0}
+@media(max-width:820px){.hero,.step,.buy{grid-template-columns:minmax(0,1fr);gap:28px}.hero{padding-top:28px;padding-bottom:56px}section{padding:52px 0}.b{width:100%;justify-content:center}figure{padding:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="w"><b>Backtest Check</b><a href="https://github.com/genesispaul5/backtest-check">Read the code</a></div></header>
+<main>
+<div class="w hero"><div><h1>Is your backtest selling at prices nobody could get?</h1><p class="lead">When a stock opens below your stop, many Python backtests still sell at the stop. Check your own script, then see how much of your result changes. Both steps are free.</p><div class="act"><a class="b p" href="https://github.com/genesispaul5/backtest-check/releases/latest/download/backtest-check-free.zip">Download the free check</a><a class="b" href="#fix">See the $29 fix</a></div><p class="small">Needs Python 3.11 or newer. Nothing to install and no account. Our tools upload nothing.</p></div>
+<figure><svg viewBox="0 0 380 280" role="img" aria-labelledby="ct cd"><title id="ct">A stop the market jumped past</title><desc id="cd">Three days of invented prices. The stock closes at 100 above a stop at 95, then opens the next day at 85. The backtest records a sale at 95. The first real price was 85.</desc>
+<line x1="4" x2="165" y1="125.0" y2="125.0" stroke="#D4AF37" stroke-width="2" stroke-dasharray="6 6"/><text x="4" y="145.0" class="g">stop 95</text>
+<line x1="75" x2="75" y1="60.8" y2="101.7" stroke="#8993A3" stroke-width="2"/><rect x="62" y="72.5" width="26" height="17.5" rx="2" fill="#8993A3"/><line x1="125" x2="125" y1="43.3" y2="90.0" stroke="#8993A3" stroke-width="2"/><rect x="112" y="66.7" width="26" height="11.6" rx="2" fill="#8993A3"/><line x1="175" x2="175" y1="206.7" y2="265.1" stroke="#8993A3" stroke-width="2"/><rect x="162" y="241.7" width="26" height="11.7" rx="2" fill="#8993A3"/>
+<text x="146" y="71.7" class="m">closes at 100</text>
+<circle cx="175" cy="125.0" r="8" fill="#0E1116" stroke="#FF8A80" stroke-width="3"/><path d="M185 125.0 H216" stroke="#FF8A80" stroke-width="2"/><rect x="216" y="101.0" width="160" height="48" rx="6" fill="#0E1116" stroke="#FF8A80"/><text x="228" y="121.0" class="r">sold at 95</text><text x="228" y="139.0" class="m">nobody could</text><circle cx="175" cy="241.7" r="8" fill="#0E1116" stroke="#6EE7A8" stroke-width="3"/><path d="M185 241.7 H216" stroke="#6EE7A8" stroke-width="2"/><rect x="216" y="217.7" width="160" height="48" rx="6" fill="#0E1116" stroke="#6EE7A8"/><text x="228" y="237.7" class="n">opens at 85</text><text x="228" y="255.7" class="m">first real price</text>
+</svg><figcaption>Bought at 100, the backtest shows a loss of 5. The real loss was 15. (Invented prices.)</figcaption></figure></div>
+<section><div class="w"><h2>See it on your own script first</h2>
+<div class="step"><div><h3>1. Find the line</h3><p>The check reads your script or notebook without running it. It shows the line, how to fix it, and whether the paid corrector can change it for you: YES, PARTLY or NO.</p></div><pre tabindex="0" aria-label="Example output of the check">$ python3 apsis_code_check.py example_backtest.py
+
+Line 20: exit_price = position["stop"]
+    This exits at the stop price whenever the bar
+    touches it. If the market opened past the stop,
+    that price was never available.
+
+Can the paid corrector fix this script?
+YES. It can change all 1 stop exit(s) flagged above.</pre></div>
+<div class="step"><div><h3>2. See which sales change</h3><p>The proof run lists every sale that changes, so you can look up those days yourself. If nothing changes, it tells you not to buy.</p><p class="small">This step runs your script three times on your computer. Use it on backtests only, never on a script that can place real orders. The example uses invented prices.</p></div><pre tabindex="0" aria-label="Example output of the proof run">$ python3 apsis_prove.py example_backtest.py prices.csv 2
+
+Stop exits reached in the corrected run: 20. Sold at a different price than your script used: 3.
+
+ line  date                         open    your price     corrected
+   20  2019-02-15               211.2900      212.1504      211.2900
+   20  2021-03-08               292.6900      294.4410      292.6900
+   20  2022-09-12               313.7800      314.9328      313.7800
+
+What your script printed:
+  before     24 trades, returns added up: 11.9%
+  corrected  24 trades, returns added up: 10.6%</pre></div></div></section>
+<section id="fix"><div class="w buy"><div><h2>Fix it yourself, or have it done</h2><p>By hand it’s <code>min(open, stop)</code> for a long trade and <code>max(open, stop)</code> for a short. The free check shows you where.</p><p>The paid package does it for you:</p><ul><li>Writes a corrected copy of your <code>.py</code> script or notebook and shows every change. Your original stays as it is.</li><li>Works on as many of your own scripts as you like.</li><li>Includes a report on your trade list: affected trades, higher fees and slippage, and whether you have enough trades to trust the win rate.</li></ul></div>
+<div><p class="price">$29</p><p>One payment, no subscription. Full refund within 30 days, for any reason.</p><p><a class="b p" href="https://genesispaul.gumroad.com/l/apsis-quant-workbench-solo">Get the corrector on Gumroad</a></p><p class="small">Run the free check first. If it says NO, don’t buy. This is new and has no reviews yet.</p></div></div></section>
+<section><div class="w"><h2>What it can’t do</h2><p>It can’t fix every script. We ran it once on public scripts it had never seen. In the 95 where it flagged a stop, this is how many it could correct:</p>
+<div class="scroll"><table><thead><tr><th scope="col">Flagged stop exits corrected</th><th scope="col">Scripts</th></tr></thead><tbody><tr><td>All of them</td><td>65</td></tr><tr><td>Some of them</td><td>5</td></tr><tr><td>None of them</td><td>25</td></tr></tbody></table></div>
+<p class="small">We tested the corrected exits on made-up price bars. We did not run the scripts themselves.</p>
+<ul><li>It can miss mistakes. Finding nothing doesn’t prove a backtest is right.</li><li>The mistake matters most with daily stock bars and tight stops. It often matters little with wide stops, short intraday bars or round-the-clock markets.</li><li>It doesn’t correct Pine scripts.</li><li>A corrected backtest still doesn’t predict profit.</li></ul><p><a href="https://github.com/genesispaul5/backtest-check/blob/main/HOW_IT_WORKS.md">How it works and how we tested it</a></p></div></section>
+</main>
+<footer><div class="w"><a href="https://github.com/genesispaul5/backtest-check">Code</a><a href="https://github.com/genesispaul5/backtest-check/blob/main/REFUNDS.md">Refunds</a><a href="https://github.com/genesispaul5/backtest-check/issues">Questions</a><p class="small">Apsis Quant. Research tooling, not financial advice.</p></div></footer>
+</body></html>
