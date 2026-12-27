@@ -4,6 +4,8 @@
 
 The mistake: a stock closes at 100 and opens the next day at 85. Your stop was 95. Nobody could sell at 95, but many backtests record exactly that, so the loss looks like 5 instead of 15.
 
+[Why this happens and how to fix it yourself](https://genesispaul5.github.io/backtest-check/stop-loss-gap.html)
+
 ## Use it
 
 You need Python 3.11 or newer. There is nothing to install. **[Download the zip](https://github.com/genesispaul5/backtest-check/releases/latest/download/backtest-check-free.zip)**, unzip it and open a terminal in that folder. On Windows, type `py` instead of `python3`.
